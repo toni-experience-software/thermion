@@ -236,8 +236,18 @@ class FFIFilamentApp extends FilamentApp<Pointer> {
           "${handles.length} renderable views for swapchain $i (${swapChain.getNativeHandle()}) : $viewNames");
     }
 
+    // Set only once the render thread has the new list. Its queue runs in
+    // order, so any render issued while this is true draws a view.
+    _hasRenderableViews = handles.isNotEmpty;
+
     _logger.info("Updated render order for ${swapChains.length} swapchains");
   }
+
+  bool _hasRenderableViews = false;
+
+  /// Whether the next [render] draws at least one view. False while every
+  /// view has render order -1 (e.g. after `setRendering(false)`).
+  bool get hasRenderableViews => _hasRenderableViews;
 
   @override
   Future<SwapChain> createHeadlessSwapChain(int width, int height,

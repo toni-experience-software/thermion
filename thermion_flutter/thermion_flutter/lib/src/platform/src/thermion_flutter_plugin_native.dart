@@ -276,10 +276,19 @@ class ThermionFlutterPluginImpl extends ThermionFlutterPlugin {
   }
 
   static Future<void> _renderFrame() async {
+    // Read before rendering: a view made visible mid-frame is marked on the
+    // next frame, after a render that actually drew it.
+    final drawsView =
+        (FilamentApp.instance as FFIFilamentApp?)?.hasRenderableViews ?? false;
+
     await FilamentApp.instance?.render();
 
-    for (final descriptor in _descriptors) {
-      descriptor.markTextureFrameAvailable();
+    // With no view drawn the textures hold the last frame, so skip the mark
+    // (and with it the platform copy, e.g. the Windows blit).
+    if (drawsView) {
+      for (final descriptor in _descriptors) {
+        descriptor.markTextureFrameAvailable();
+      }
     }
     for (final descriptor in _destroyed) {
       _descriptors.remove(descriptor);
@@ -291,7 +300,8 @@ class ThermionFlutterPluginImpl extends ThermionFlutterPlugin {
 
     // Process deferred render target cleanup (Windows resize path).
     // Old RTs stay alive for a few frames so native can Blit from them.
-    if (_deferredRenderTargets.isNotEmpty) {
+    // Counts marked frames only, since native swaps on its marks.
+    if (drawsView && _deferredRenderTargets.isNotEmpty) {
       final ready = <(RenderTarget, int)>[];
       final remaining = <(RenderTarget, int)>[];
       for (final (rt, frames) in _deferredRenderTargets) {
