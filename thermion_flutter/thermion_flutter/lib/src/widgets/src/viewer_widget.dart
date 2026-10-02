@@ -50,6 +50,10 @@ class ViewerWidget extends StatefulWidget {
   // When true, enable the highlight overlay system for rendering entity outlines.
   final bool enableHighlights;
 
+  // How the 3D texture is sampled when drawn at a different size than its
+  // pixels. Defaults to nearest. Cannot be changed at runtime.
+  final FilterQuality filterQuality;
+
   ViewerWidget(
       {super.key,
       this.initial =
@@ -66,7 +70,8 @@ class ViewerWidget extends StatefulWidget {
       this.onViewerAvailable,
       this.onAssetLoaded,
       this.manipulatorType = ManipulatorType.ORBIT,
-      this.enableHighlights = false}) {
+      this.enableHighlights = false,
+      this.filterQuality = FilterQuality.none}) {
     this.initialCameraPosition = initialCameraPosition ?? Vector3(0, 0, 5);
   }
 
@@ -158,6 +163,9 @@ class _ViewerWidgetState extends State<ViewerWidget> {
         widget.destroyEngineOnUnload) {
       throw UnsupportedError(
           "destroyEngineOnUnload cannot be changed at runtime. Create a new widget to change this property.");
+    } else if (oldWidget.filterQuality != widget.filterQuality) {
+      throw UnsupportedError(
+          "filterQuality cannot be changed at runtime. Create a new widget to change this property.");
     }
   }
 
@@ -234,6 +242,7 @@ class _ViewerWidgetState extends State<ViewerWidget> {
     thermionWidget = ThermionWidget(
       key: const Key("viewer_thermion_widget"),
       viewer: viewer!,
+      filterQuality: widget.filterQuality,
     );
 
     _setViewportWidget();

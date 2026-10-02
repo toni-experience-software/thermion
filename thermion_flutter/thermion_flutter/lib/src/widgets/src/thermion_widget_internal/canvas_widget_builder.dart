@@ -8,6 +8,9 @@ import 'package:web/web.dart' as web;
 import '../../../platform/platform.dart';
 import '../../../platform/src/platform_texture_descriptor.dart';
 
-Widget surfaceWidgetBuilder(PlatformTextureDescriptor? descriptor) {
+Widget surfaceWidgetBuilder(
+  PlatformTextureDescriptor? descriptor, {
+  FilterQuality filterQuality = FilterQuality.none,
+}) {
   return Container(color: Colors.transparent);
 }

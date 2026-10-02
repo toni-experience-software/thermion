@@ -9,9 +9,14 @@ class ThermionWidget extends StatefulWidget {
   // The viewer whose content will be rendered into this widget.
   final ThermionViewer viewer;
 
+  // How the texture is sampled when drawn at a different size than its
+  // pixels (e.g. under a scale transform). Defaults to nearest.
+  final FilterQuality filterQuality;
+
   const ThermionWidget({
     Key? key,
     required this.viewer,
+    this.filterQuality = FilterQuality.none,
   }) : super(key: key);
 
   @override
@@ -23,7 +28,8 @@ class _ThermionWidgetState extends State<ThermionWidget> {
   Widget build(BuildContext context) {
     return ThermionWidgetInternal(
       view: widget.viewer.view,
-      surfaceWidgetBuilder: surfaceWidgetBuilder,
+      surfaceWidgetBuilder: (descriptor) => surfaceWidgetBuilder(descriptor,
+          filterQuality: widget.filterQuality),
       onTextureUpdated: (descriptor) async {
         if (descriptor == null) {
           return;
