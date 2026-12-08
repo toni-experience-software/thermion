@@ -15,6 +15,14 @@ namespace thermion
         EMSCRIPTEN_KEEPALIVE void FrameScheduler_start(FrameCallback callback, int targetFps);
         EMSCRIPTEN_KEEPALIVE void FrameScheduler_stop();
 
+        // Adapter around FrameScheduler_stop() matching Dart's NativeFinalizer
+        // callback signature `void (*)(void*)` (calling 0-arg FrameScheduler_stop
+        // through a `void (*)(void*)` function pointer is UB in C/C++).
+        //
+        // `token` is unused because FrameSchedulerApi manages a single static
+        // scheduler instance rather than an opaque handle.
+        EMSCRIPTEN_KEEPALIVE void FrameScheduler_finalize(void* token);
+
         // Native render loop
         EMSCRIPTEN_KEEPALIVE void FrameScheduler_setRenderThread(void* renderThread);
         EMSCRIPTEN_KEEPALIVE void FrameScheduler_setRenderManager(TRenderManager* rm);

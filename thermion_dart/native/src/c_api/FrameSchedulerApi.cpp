@@ -53,6 +53,13 @@ extern "C"
 #endif
   }
 
+  // NativeFinalizer callback (`void (*)(void*)`) used as a Dart VM shutdown
+  // hook; `token` is unused because `_frameScheduler` is a static singleton.
+  EMSCRIPTEN_KEEPALIVE void FrameScheduler_finalize(void* token) {
+    (void)token;
+    FrameScheduler_stop();
+  }
+
   // Port-based frame scheduler (hot restart safe)
   // When the Dart isolate dies (hot restart), Dart_PostCObject_DL silently
   // drops messages instead of crashing.

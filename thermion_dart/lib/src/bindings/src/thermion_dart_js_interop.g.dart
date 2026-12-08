@@ -986,6 +986,7 @@ extension type GeneratedBindings(NativeLibrary _) implements JSObject {
     int targetFps,
   );
   external void _FrameScheduler_stop();
+  external void _FrameScheduler_finalize(Pointer<Void> token);
   external void _FrameScheduler_setRenderThread(
     Pointer<Void> renderThread,
   );
@@ -5268,6 +5269,11 @@ void FrameScheduler_start(
 
 void FrameScheduler_stop() {
   final result = GeneratedBindings.instance._FrameScheduler_stop();
+  return result;
+}
+
+void FrameScheduler_finalize(Pointer<Void> token) {
+  final result = GeneratedBindings.instance._FrameScheduler_finalize(token);
   return result;
 }
 

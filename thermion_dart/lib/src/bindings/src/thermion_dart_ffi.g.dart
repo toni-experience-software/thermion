@@ -1712,6 +1712,9 @@ external void FrameScheduler_start(
 @ffi.Native<ffi.Void Function()>(isLeaf: true)
 external void FrameScheduler_stop();
 
+@ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>()
+external void FrameScheduler_finalize(ffi.Pointer<ffi.Void> token);
+
 @ffi.Native<ffi.Void Function(ffi.Pointer<ffi.Void>)>(isLeaf: true)
 external void FrameScheduler_setRenderThread(
   ffi.Pointer<ffi.Void> renderThread,
